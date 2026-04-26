@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marchella Anime Wiki</title>
+
+<style>
+body {
+    margin:0;
+    font-family:sans-serif;
+    background:#020617;
+    color:white;
+}
+
+/* HEADER */
+header {
+    text-align:center;
+    padding:30px;
+    background:linear-gradient(135deg,#0f172a,#020617);
+}
+
+h1 {
+    color:#38bdf8;
+    text-shadow:0 0 15px #38bdf8;
+}
+
+/* SEARCH */
+#search {
+    padding:10px;
+    width:80%;
+    border-radius:20px;
+    border:none;
+}
+
+/* GRID */
+.grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+    gap:15px;
+    padding:20px;
+}
+
+/* CARD */
+.card {
+    background:#0f172a;
+    padding:15px;
+    border-radius:15px;
+    text-align:center;
+    cursor:pointer;
+    transition:0.3s;
+    border:1px solid #334155;
+}
+
+.card:hover {
+    transform:scale(1.05);
+    border-color:#38bdf8;
+}
+
+/* AVATAR */
+.avatar {
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    background:#38bdf8;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+    margin:auto;
+    margin-bottom:10px;
+}
+
+/* MODAL */
+.modal {
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.8);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-content {
+    background:#0f172a;
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+    width:300px;
+}
+
+/* CHAT */
+.chat {
+    position:fixed;
+    bottom:10px;
+    right:10px;
+    width:220px;
+    background:#0f172a;
+    padding:10px;
+    border-radius:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🌊 Marchella Anime Wiki</h1>
+<input id="search" placeholder="Cari...">
+</header>
+
+<div class="grid" id="grid"></div>
+
+<div class="modal" id="modal">
+<div class="modal-content" id="modalContent"></div>
+</div>
+
+<div class="chat">
+<div id="chatBox">Halo 👋</div>
+<input id="chatInput" placeholder="Chat..." onkeypress="chat(event)">
+</div>
+
+<script>
+
+const data = [
+{name:"Marchella",role:"Teman ❤️",loc:""},
+{name:"Halimah",role:"Bude",loc:""},
+{name:"Hari",role:"Mbah",loc:"Jatim"},
+{name:"Harun",role:"Sepupu",loc:"Tanjung"},
+{name:"Hanin",role:"Adek sepupu",loc:""},
+{name:"Hasan",role:"Kakak sepupu",loc:""},
+{name:"Yarta",role:"Kakak sepupu",loc:"Sumatra Utara"},
+{name:"Yanti",role:"Mbah",loc:"Tanjung"},
+{name:"Yanto",role:"???",loc:""},
+{name:"Aprilia",role:"???",loc:""},
+{name:"Anggi",role:"Adek kandung",loc:""},
+{name:"Arhan",role:"Kakak sepupu",loc:"Bali"},
+{name:"Agus",role:"Pakde",loc:""},
+{name:"Imah",role:"Kakak sepupu",loc:""},
+{name:"Indra",role:"Pakde",loc:""},
+{name:"Inkutiatin",role:"Mbah",loc:"Kaltim"},
+{name:"Imam",role:"Kakak sepupu",loc:"Tanjung"},
+{name:"Devi",role:"Kakak sepupu",loc:"BJB"},
+{name:"Dimas",role:"Kakak sepupu",loc:"BJB"},
+{name:"Deandra",role:"Kakak sepupu",loc:""},
+{name:"Desy",role:"Bude",loc:""},
+{name:"Bila",role:"Kakak sepupu",loc:"BJB"},
+{name:"Bambang",role:"Mbah",loc:"Kaltim"},
+{name:"Epan",role:"Kakak sepupu",loc:"Jateng"},
+{name:"Fauzi",role:"Pakde",loc:"Jatim"},
+{name:"Ghani",role:"Kakak sepupu",loc:"Tanjung"},
+{name:"Guntur",role:"Kakak sepupu",loc:"Yogyakarta"},
+{name:"Kris",role:"Mbah",loc:"Tanjung"},
+{name:"Marni",role:"Mbah",loc:"Jatim"},
+{name:"Nanda",role:"Kakak sepupu",loc:"Tanjung"},
+{name:"Nabil",role:"Adek sepupu",loc:"Tanjung"},
+{name:"Sanah",role:"Kakak sepupu",loc:"Tanjung"},
+{name:"Putri",role:"Kakak sepupu",loc:"Tanjung"},
+{name:"Willy",role:"Kakak sepupu",loc:""},
+{name:"Ian",role:"Kakak sepupu",loc:"Sekampung"},
+{name:"Iyan",role:"Kakak sepupu",loc:"Panggung"},
+{name:"Haikal",role:"Kakak sepupu 😏",loc:"Kalbar"},
+{name:"Yusuf",role:"Kakak sepupu",loc:"Bali"},
+{name:"Reza",role:"Kakak sepupu",loc:"Jatim"}
+];
+
+const grid=document.getElementById("grid");
+
+function render(){
+grid.innerHTML="";
+data.forEach(d=>{
+let div=document.createElement("div");
+div.className="card";
+div.onclick=()=>openModal(d);
+
+div.innerHTML=`
+<div class="avatar">${d.name[0]}</div>
+<div>${d.name}</div>
+<div style="color:#38bdf8">${d.role}</div>
+`;
+grid.appendChild(div);
+});
+}
+render();
+
+/* SEARCH */
+document.getElementById("search").addEventListener("input",e=>{
+let val=e.target.value.toLowerCase();
+document.querySelectorAll(".card").forEach(c=>{
+c.style.display=c.innerText.toLowerCase().includes(val)?"block":"none";
+});
+});
+
+/* MODAL */
+function openModal(d){
+let modal=document.getElementById("modal");
+let content=document.getElementById("modalContent");
+
+content.innerHTML=`
+<h2>${d.name}</h2>
+<p>${d.role}</p>
+<p>${d.loc}</p>
+<br><button onclick="closeModal()">Tutup</button>
+`;
+
+modal.style.display="flex";
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+/* CHAT */
+function chat(e){
+if(e.key==="Enter"){
+let box=document.getElementById("chatBox");
+let input=document.getElementById("chatInput");
+box.innerHTML+="<br>🧑 "+input.value;
+box.innerHTML+="<br>🤖 Keren banget keluarganya!";
+input.value="";
+}
+}
+
+</script>
+
+</body>
+</html>
